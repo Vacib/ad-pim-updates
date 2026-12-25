@@ -7,7 +7,7 @@
   };
   const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yaddaş bağlıdır */ } } };
   const token = location.hash.slice(1), demo = token === 'numune', CK = 'sebet:' + token.slice(0, 40), PAGE = 40;
-  let lang = mem.get('dil'); if (!T[lang]) lang = /^ru/i.test(navigator.language) ? 'ru' : /^en/i.test(navigator.language) ? 'en' : 'az'; let t = T[lang];
+  let lang = mem.get('dil'); if (!T[lang]) lang = /^ru/i.test(navigator.language) ? 'ru' : 'az'; let t = T[lang];
   let shop = null, items = new Map(), keys = new Map(), cat = '', q = '', lim = PAGE, view = null, tm; const saved = mem.get(CK), cart = new Map(Array.isArray(saved) ? saved.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0 && x[1] < 1e5) : []); let who = '';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nf = { format: v => { const [a, b] = (Math.round(v * 100) / 100).toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, ' ') + (b === '00' ? '' : ',' + b); } }, money = v => nf.format(v) + ' ₼';
