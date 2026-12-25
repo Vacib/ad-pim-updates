@@ -1,0 +1,8 @@
+version: 1.17.0
+files:
+  - url: PIM-Setup.exe
+    sha512: cOkna8q7RTgzfl/+AXR9/no0MsIMLHJhffGdXwBFFKdfZshQ8BS+FfFcquZK8iF3Zw+bVnFffxBePjbkYNNAUg==
+    size: 116597234
+path: PIM-Setup.exe
+sha512: cOkna8q7RTgzfl/+AXR9/no0MsIMLHJhffGdXwBFFKdfZshQ8BS+FfFcquZK8iF3Zw+bVnFffxBePjbkYNNAUg==
+releaseDate: '2026-12-25T06:39:20.421Z'
