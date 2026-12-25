@@ -1,0 +1,80 @@
+{
+  const API = 'https://enloydqxybpesrzizdcy.supabase.co', KEY = 'sb_publishable_O0MwQkmvARUl4CrAHFyKSQ_KzvbEGCY', $ = s => document.querySelector(s);
+  const T = {
+    az: { q: 'Ad, kod və ya marka axtar', all: 'Hamısı', etc: 'Digər', n: n => n + ' mal', none: 'Heç nə tapılmadı', more: 'Daha çox göstər', add: 'Səbətə at', ask: 'Qiyməti soruşun', out: 'Hazırda yoxdur', cart: 'Sifariş siyahısı', sum: 'Cəmi', who: 'Adınız', wa: 'WhatsApp ilə göndər', copy: 'Mətni kopyala', done: 'Kopyalandı, mağazaya göndərin', fail: 'Kopyalamaq olmadı', close: 'Bağla', order: 'Sifariş', pcs: 'ədəd', plus: 'Qiyməti soruşulan mallar cəmə daxil deyil', less: 'Azalt', inc: 'Artır', num: 'Say', lang: 'Dil', cat: 'Kateqoriyalar', load: (a, b) => `Mallar yüklənir: ${a} / ${b}`, gone: 'Bu kataloq bağlanıb və ya link düzgün deyil. Mağazadan yeni link istəyin.', busy: 'Bu gün kataloqa çox baxılıb. Sabah yenidən yoxlayın və ya mağazaya yazın.', off: 'İnternetə qoşulmaq olmadı.', again: 'Yenidən yoxla', empty: 'Bu kataloqda hələ mal yoxdur.', demo: 'Bu, nümunədir. Mağaza və mallar uydurmadır.', nopay: 'Pul bu səhifədə ödənilmir. Mağaza sifarişinizi təsdiqləyəcək.', clear: 'Siyahını boşalt', fit: 'Uyğundur' },
+    ru: { q: 'Название, код или бренд', all: 'Все', etc: 'Другое', n: n => 'Товаров: ' + n, none: 'Ничего не найдено', more: 'Показать ещё', add: 'В корзину', ask: 'Цена по запросу', out: 'Сейчас нет в наличии', cart: 'Ваш заказ', sum: 'Итого', who: 'Ваше имя', wa: 'Отправить в WhatsApp', copy: 'Скопировать текст', done: 'Скопировано, отправьте магазину', fail: 'Не удалось скопировать', close: 'Закрыть', order: 'Заказ', pcs: 'шт.', plus: 'Товары с ценой по запросу не входят в итог', less: 'Меньше', inc: 'Больше', num: 'Количество', lang: 'Язык', cat: 'Категории', load: (a, b) => `Загрузка товаров: ${a} / ${b}`, gone: 'Каталог закрыт или ссылка неверна. Попросите у магазина новую ссылку.', busy: 'Сегодня каталог открывали слишком часто. Попробуйте завтра или напишите магазину.', off: 'Нет подключения к интернету.', again: 'Повторить', empty: 'В этом каталоге пока нет товаров.', demo: 'Это пример. Магазин и товары вымышлены.', nopay: 'Оплаты на этой странице нет. Магазин подтвердит ваш заказ.', clear: 'Очистить список', fit: 'Подходит' },
+    en: { q: 'Search name, code or brand', all: 'All', etc: 'Other', n: n => n + (n === 1 ? ' product' : ' products'), none: 'Nothing found', more: 'Show more', add: 'Add to order', ask: 'Ask for the price', out: 'Out of stock now', cart: 'Your order', sum: 'Total', who: 'Your name', wa: 'Send by WhatsApp', copy: 'Copy the text', done: 'Copied, send it to the shop', fail: 'Could not copy', close: 'Close', order: 'Order', pcs: 'pcs', plus: 'Products without a price are not in the total', less: 'Less', inc: 'More', num: 'Quantity', lang: 'Language', cat: 'Categories', load: (a, b) => `Loading products: ${a} / ${b}`, gone: 'This catalogue is closed or the link is wrong. Ask the shop for a new link.', busy: 'This catalogue was opened too often today. Try tomorrow or write to the shop.', off: 'No internet connection.', again: 'Try again', empty: 'There are no products in this catalogue yet.', demo: 'This is a sample. The shop and products are made up.', nopay: 'No payment is taken here. The shop will confirm your order.', clear: 'Clear the list', fit: 'Fits' },
+  };
+  const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yaddaş bağlıdır */ } } };
+  const token = location.hash.slice(1), demo = token === 'numune', CK = 'sebet:' + token.slice(0, 40), PAGE = 40;
+  let lang = mem.get('dil'); if (!T[lang]) lang = /^ru/i.test(navigator.language) ? 'ru' : /^en/i.test(navigator.language) ? 'en' : 'az'; let t = T[lang];
+  let shop = null, items = new Map(), keys = new Map(), cat = '', q = '', lim = PAGE, view = null, tm; const saved = mem.get(CK), cart = new Map(Array.isArray(saved) ? saved.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0 && x[1] < 1e5) : []); let who = '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const nf = { format: v => { const [a, b] = (Math.round(v * 100) / 100).toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, ' ') + (b === '00' ? '' : ',' + b); } }, money = v => nf.format(v) + ' ₼';
+  const fold = s => String(s || '').toLowerCase().replace(/i̇/g, 'i').replace(/[əıöüğşç]/g, c => ({ ə: 'e', ı: 'i', ö: 'o', ü: 'u', ğ: 'g', ş: 's', ç: 'c' })[c]), tight = s => fold(s).replace(/[^\p{L}\p{N}]/gu, '');
+  const pic = (a, small) => /^data:/.test(a) ? a : `${API}/functions/v1/pim-pic?t=${token}&a=${encodeURIComponent(a)}${small ? '&s=1' : ''}`, first = p => esc([...String(p.n)][0] || '');
+  const sub = p => [p.b, p.k, p.s, p.r, p.l].filter(Boolean).join(' · ');
+  const phone = s => { let d = String(s || '').split(/[,;/]/)[0].replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.length === 10 && d[0] === '0') d = '994' + d.slice(1); if (d.length === 9) d = '994' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
+  const say = s => { ($('dialog[open]') || document.body).append($('#say')); $('#say').innerHTML = `<p>${esc(s)}</p>`; clearTimeout(tm); tm = setTimeout(() => { $('#say').innerHTML = ''; }, 2600); };
+  async function ask(body) { const r = await fetch(API + '/rest/v1/rpc/pim_show', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw Error('off'); return r.json(); }
+
+  const keep = (p, doc) => { if (!p || typeof p.i !== 'string') return; p.d = doc; items.set(p.i, p); keys.set(p.i, [fold([p.n, p.b, p.c, p.s, p.r].join(' ')), tight([p.k, p.o, p.n].join(' '))]); };
+  function msg(s, again) { $('#list').innerHTML = `<div class="msg" role="status"><p>${esc(s)}</p>${again ? `<button id="again">${t.again}</button>` : ''}</div>`; if (again) $('#again').onclick = start; }
+  async function start() {
+    items = new Map(); keys = new Map(); msg(t.load(0, 1)); document.documentElement.lang = lang;
+    try {
+      if (demo) { shop = window.NUMUNE; shop.items.forEach(p => keep({ ...p })); return ready(); }
+      shop = null; if (!/^[0-9a-f]{32}$/.test(token)) return msg(t.gone);
+      const s = await ask({ p_token: token }); if (!s) return msg(t.gone); if (s.busy) return msg(t.busy); shop = s; head(); msg(t.load(0, s.docs.length)); let i = 0, n = 0, bad = '';
+      await Promise.all(Array.from({ length: 4 }, async () => { while (i < s.docs.length && !bad) { const d = s.docs[i++], l = await ask({ p_token: token, p_doc: d }); if (!Array.isArray(l)) { bad = l?.busy ? t.busy : t.gone; return; } l.forEach(p => keep(p, d)); msg(t.load(++n, s.docs.length)); } }));
+      if (bad) return msg(bad); ready();
+    } catch { msg(t.off, true); }
+  }
+  function ready() { for (const id of [...cart.keys()]) if (!items.has(id)) cart.delete(id); head(); draw(); bar(); }
+
+  function head() {
+    const c = /^#[0-9a-f]{6}$/i.test(shop.color) ? shop.color : '#4F46E5', [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); document.documentElement.style.setProperty('--a', c); document.documentElement.style.setProperty('--on', r * .299 + g * .587 + b * .114 > 165 ? '#111' : '#fff'); document.title = shop.name || 'Kataloq';
+    $('#top').innerHTML = `<div class="hd"><div class="w">${shop.logo ? `<img src="${esc(pic(shop.logo, 1))}" alt="">` : ''}<div><h1>${esc(shop.name)}</h1>${shop.phone ? `<p>${esc(shop.phone)}</p>` : ''}</div><select id="dil" aria-label="${t.lang}">${Object.keys(T).map(k => `<option value="${k}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select></div></div>${shop.demo ? `<div class="demo"><div class="w">${t.demo}</div></div>` : ''}`;
+    $('#dil').onchange = e => { lang = e.target.value; t = T[lang]; mem.set('dil', lang); document.documentElement.lang = lang; head(); if (items.size) { draw(); bar(); } };
+  }
+  function draw() {
+    if (!items.size) return msg(t.empty); const n = new Map(); for (const p of items.values()) n.set(p.c || '', (n.get(p.c || '') || 0) + 1); const cs = [...n.keys()].filter(Boolean).sort((a, b) => a.localeCompare(b, 'az')); if (n.has('') && cs.length) cs.push('');
+    $('#list').innerHTML = `<div class="tools"><div class="w"><input type="search" id="ara" aria-label="${t.q}" placeholder="${t.q}" autocomplete="off" value="${esc(q)}">${cs.length > 1 ? `<div class="cats" role="group" aria-label="${t.cat}"><button data-c="*" aria-pressed="${cat === ''}">${t.all}</button>${cs.map(c => `<button data-c="${esc(c || '-')}" aria-pressed="${cat === (c || '-')}">${esc(c || t.etc)}</button>`).join('')}</div>` : ''}</div></div><div class="w" id="res"></div>`;
+    $('#ara').oninput = e => { q = e.target.value; lim = PAGE; list(); }; list();
+  }
+  const qty = p => cart.has(p.i) ? `<div class="qty"><button data-m="${esc(p.i)}" aria-label="${t.less}">−</button><input inputmode="numeric" data-q="${esc(p.i)}" aria-label="${t.num}: ${esc(p.n)}" value="${cart.get(p.i)}"><button data-p="${esc(p.i)}" aria-label="${t.inc}">+</button></div>` : `<button class="add" data-p="${esc(p.i)}">${t.add}</button>`;
+  const price = p => p.p > 0 ? `<p class="pr">${money(p.p)}</p>` : `<p class="pr ask">${t.ask}</p>`;
+  const img = (a, p, small = 1) => a ? `<img loading="lazy" decoding="async" src="${esc(pic(a, small))}" alt="" data-f="${first(p)}">` : first(p);
+  function found() { const w = fold(q).split(/\s+/).filter(Boolean), k = tight(q); return [...items.values()].filter(p => { if (cat && (p.c || '-') !== cat) return false; if (!w.length) return true; const [a, b] = keys.get(p.i); return w.every(x => a.includes(x)) || k.length > 1 && b.includes(k); }).sort((a, b) => (a.c || '\uffff').localeCompare(b.c || '\uffff', 'az') || a.n.localeCompare(b.n, 'az', { numeric: true })); }
+  function list() {
+    const L = found(); $('#res').innerHTML = `<p class="n" role="status">${L.length ? t.n(L.length) : t.none}</p><div class="grid">${L.slice(0, lim).map(p => `<article class="it"><button data-o="${esc(p.i)}"><div class="ph">${img(p.m, p)}</div><h3>${esc(p.n)}</h3><p class="sub">${esc(sub(p))}</p>${p.z ? `<p class="no">${t.out}</p>` : ''}</button><span class="sp"></span>${price(p)}<div data-k="${esc(p.i)}">${qty(p)}</div></article>`).join('')}</div>${L.length > lim ? `<button class="more" id="more">${t.more}</button>` : ''}`;
+  }
+  const total = () => [...cart].reduce((s, [id, n]) => s + Math.round((items.get(id)?.p || 0) * n * 100) / 100, 0);
+  function bar() { mem.set(CK, [...cart]); $('#bar').innerHTML = cart.size ? `<button id="sebet"><span>${t.cart}: ${cart.size}</span><span>${total() ? money(total()) : ''}</span></button>` : ''; }
+  function put(id, n) {
+    if (n > 0) cart.set(id, Math.min(99999, Math.floor(n))); else cart.delete(id); bar(); const p = items.get(id), a = document.activeElement?.dataset, f = a?.p === id ? 'p' : a?.m === id ? 'm' : ''; const box = document.activeElement?.closest('[data-k]')?.parentElement;
+    for (const el of document.querySelectorAll('[data-k]')) if (el.dataset.k === id) el.innerHTML = qty(p); if (view === 'cart') return basket(); if (f && box) (box.querySelector(`[data-${f}]`) || box.querySelector('[data-p]'))?.focus({ preventScroll: true });
+  }
+  const open = (h, title) => { const d = $('#dlg'), y = d.open ? d.scrollTop : 0; document.body.append($('#say')); d.innerHTML = `<div class="dh"><h2 id="bas">${esc(title)}</h2><button class="x" data-x aria-label="${t.close}">×</button></div><div class="db">${h}</div>`; d.setAttribute('aria-labelledby', 'bas'); if (!d.open) d.showModal(); d.scrollTop = y; };
+  async function item(id, at = 0) {
+    const p = items.get(id); if (!p) return; view = id; const sib = p.v ? [...items.values()].filter(x => x.v === p.v) : [], e = p.x, L = [...new Set([p.m, ...(e?.imgs || [])].filter(Boolean))], tx = p.t || (e && (e['desc_' + lang] || e.desc)) || '';
+    open(`<div class="big">${img(L[at], p, 0)}</div>${L.length > 1 ? `<div class="th">${L.map((a, i) => `<button data-i="${i}" aria-pressed="${i === at}" aria-label="${i + 1}"><img src="${esc(pic(a, 1))}" alt=""></button>`).join('')}</div>` : ''}<p class="sub" style="font-size:15px;margin-top:12px">${esc(sub(p))}</p>${p.z ? `<p class="no">${t.out}</p>` : ''}${sib.length > 1 ? `<div class="var">${sib.map(x => `<button data-o="${esc(x.i)}" aria-pressed="${x.i === id}">${esc([x.s, x.r].filter(Boolean).join(', ') || x.n)}</button>`).join('')}</div>` : ''}${price(p)}<div data-k="${esc(id)}" style="max-width:320px">${qty(p)}</div>${[tx, e?.specs, e?.fit && t.fit + ': ' + e.fit].filter(Boolean).map(x => `<p class="tx">${esc(x)}</p>`).join('')}`, p.n);
+    if (!e && !demo) { try { p.x = await ask({ p_token: token, p_doc: p.d, p_item: id }) || {}; if (view === id) item(id, at); } catch { /* təsvirsiz də görünür */ } }
+  }
+  const text = () => [`${t.order}${who.trim() ? ': ' + who.trim() : ''}`, '', ...[...cart].map(([id, n], i) => { const p = items.get(id); return `${i + 1}. ${p.n}${p.k ? ` (${p.k})` : ''}\n   ${nf.format(n)} ${t.pcs}${p.p > 0 ? ` x ${money(p.p)} = ${money(p.p * n)}` : ', ' + t.ask.toLowerCase()}`; }), ...(total() ? ['', `${t.sum}: ${money(total())}`] : [])].join('\n');
+  function basket() {
+    if (!cart.size) return $('#dlg').close(); view = 'cart'; const L = [...cart].map(([id]) => items.get(id)), a = document.activeElement, sel = a?.dataset?.p ? `[data-p="${CSS.escape(a.dataset.p)}"]` : a?.dataset?.m ? `[data-m="${CSS.escape(a.dataset.m)}"]` : '';
+    open(`${L.map(p => `<div class="ln"><b>${esc(p.n)}</b><p class="sub">${esc([p.k, p.p > 0 ? `${money(p.p)} x ${cart.get(p.i)} = ${money(p.p * cart.get(p.i))}` : t.ask].filter(Boolean).join(' · '))}</p>${qty(p)}</div>`).join('')}${total() ? `<div class="tot"><span>${t.sum}</span><span>${money(total())}</span></div>` : ''}${L.some(p => !(p.p > 0)) && total() ? `<p class="sub">${t.plus}</p>` : ''}<label for="ad">${t.who}</label><input id="ad" maxlength="60" autocomplete="name" value="${esc(who)}"><button class="go" id="wa">${t.wa}</button><button class="lk" id="cp">${t.copy}</button><p class="sub" style="text-align:center">${t.nopay}</p><button class="lk" id="bos">${t.clear}</button>`, t.cart);
+    if (sel) $('#dlg ' + sel)?.focus({ preventScroll: true });
+    $('#ad').oninput = e => { who = e.target.value; }; $('#wa').onclick = () => window.open(`https://wa.me/${phone(shop.phone)}?text=${encodeURIComponent(text())}`, '_blank', 'noopener'); $('#cp').onclick = () => navigator.clipboard.writeText(text()).then(() => say(t.done), () => say(t.fail)); $('#bos').onclick = () => { cart.clear(); bar(); $('#dlg').close(); list(); };
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (e.target === $('#dlg')) return $('#dlg').close(); if (!b) return; const d = b.dataset;
+    if (d.x != null) $('#dlg').close(); else if (d.c) { cat = d.c === '*' ? '' : d.c; lim = PAGE; for (const x of document.querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', x === b); list(); scrollTo(0, Math.min(scrollY, $('#top').offsetHeight)); }
+    else if (d.p) put(d.p, (cart.get(d.p) || 0) + 1); else if (d.m) put(d.m, (cart.get(d.m) || 0) - 1); else if (d.o) { if (view && $('#dlg').open) $('#dlg').scrollTop = 0; item(d.o); } else if (d.i) item(view, +d.i); else if (b.id === 'sebet') basket(); else if (b.id === 'more') { lim += PAGE; list(); }
+  });
+  document.addEventListener('change', e => { const id = e.target.dataset?.q; if (id) put(id, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0); });
+  document.addEventListener('focusin', e => { if (e.target.dataset?.q) e.target.select(); });
+  document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.dataset.f ? i.replaceWith(i.dataset.f) : i.remove(); }, true);
+  $('#dlg').addEventListener('close', () => { view = null; document.body.append($('#say')); }); addEventListener('hashchange', () => location.reload()); start();
+}
