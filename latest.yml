@@ -1,8 +1,8 @@
 version: 1.19.0
 files:
   - url: PIM-Setup.exe
-    sha512: 4vQcHFXljqpdLgq0DOjuQZo6jHJ6cPvS5YeDobAv8+MXYJfBky6kKj7Wyqtw1g3qTF8us/uXxfuf63vQUcElMw==
-    size: 116607747
+    sha512: LZ/1zvjUaNPww4TT7YkfpPb+QcjX3YnavvfyORoKFhKNLtpQOkw/TjTpX/jm9mwaJftE/LromlyZwfrmwVdZyA==
+    size: 116613040
 path: PIM-Setup.exe
-sha512: 4vQcHFXljqpdLgq0DOjuQZo6jHJ6cPvS5YeDobAv8+MXYJfBky6kKj7Wyqtw1g3qTF8us/uXxfuf63vQUcElMw==
-releaseDate: '2026-12-25T07:57:38.154Z'
+sha512: LZ/1zvjUaNPww4TT7YkfpPb+QcjX3YnavvfyORoKFhKNLtpQOkw/TjTpX/jm9mwaJftE/LromlyZwfrmwVdZyA==
+releaseDate: '2026-12-25T08:02:49.788Z'

@@ -5,7 +5,7 @@ if not exist hisse0 goto bad
 echo Fayl hazirlanir, gozleyin...
 copy /b hisse0+hisse1+hisse2+hisse3+hisse4+hisse5 PIM-Setup.exe >nul
 if errorlevel 1 goto bad
-certutil -hashfile PIM-Setup.exe SHA256 | findstr /i /c:"ad4d1150c66e32e8140fff3da23535ad21575661ffe58aec28735ec431f03075" >nul
+certutil -hashfile PIM-Setup.exe SHA256 | findstr /i /c:"dedeee1b0ef5b3b86d88dc8de81058ce5eaa65e5ac14e27bc64745ebac6248ab" >nul
 if errorlevel 1 goto bad
 del hisse0 hisse1 hisse2 hisse3 hisse4 hisse5
 echo.
